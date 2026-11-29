@@ -1,75 +1,58 @@
 # Authentication
 
-Authentication is the process of verifying the identity of a user, application, or system before granting access to protected resources.
+Authentication is the process of verifying the identity of a user before granting access to an application or its resources.
 
-This section covers authentication concepts, mechanisms, implementation strategies, token management, and security best practices for building secure backend applications.
+This section documents authentication concepts, mechanisms, implementation approaches, and security practices used in backend applications.
 
-## Table of Contents
+## Documentation
 
-### 1. Authentication Fundamentals
-
-- Authentication Overview
-- Authentication vs Authorization
-- Authentication Factors
-- Stateless vs Stateful Authentication
-- Session-Based vs Token-Based Authentication
-
-### 2. Authentication Mechanisms
-
-- JSON Web Token (JWT)
-- Session-Based Authentication
-- OAuth 2.0
-- OpenID Connect (OIDC)
-
-### 3. JWT Authentication
+### JWT Authentication
 
 - [JWT Authentication Overview](jwt/README.md)
+- [Architecture](jwt/architecture.md)
+- [Implementation](jwt/implementation.md)
+- [Project Implementation](jwt/project-implementation.md)
+- [Security](jwt/security.md)
 
-### 4. Security Considerations
+## Authentication Concepts
 
-- Secure Credential Storage
-- Password Hashing
-- Secure Cookie Configuration
-- Token Expiration and Revocation
-- Cross-Site Scripting (XSS)
-- Cross-Site Request Forgery (CSRF)
-- Brute-Force Protection
-- Rate Limiting
+Authentication answers the question:
 
-## Core Principles
+**Who are you?**
 
-- Always verify user identity before granting access to protected resources.
-- Never store passwords in plain text.
-- Use secure password hashing algorithms.
-- Protect authentication credentials and tokens.
-- Apply appropriate token expiration policies.
-- Validate authentication tokens on protected requests.
-- Implement secure logout and session invalidation.
-- Protect authentication endpoints against brute-force attacks.
-- Use HTTPS in production environments.
-- Follow the principle of least privilege.
+Common authentication mechanisms include:
+
+- **JWT (JSON Web Token):** A token-based authentication mechanism.
+- **Session-Based Authentication:** Maintains user sessions using server-side session storage.
+- **OAuth 2.0:** An authorization framework commonly used for delegated access.
+- **OpenID Connect (OIDC):** An identity layer built on top of OAuth 2.0.
 
 ## Authentication vs Authorization
 
-| Authentication               | Authorization                     |
-| ---------------------------- | --------------------------------- |
-| Verifies user identity       | Determines user permissions       |
-| Answers: Who are you?        | Answers: What can you access?     |
-| Happens before authorization | Follows successful authentication |
+| Authentication                  | Authorization                     |
+| ------------------------------- | --------------------------------- |
+| Verifies user identity          | Determines user permissions       |
+| Answers "Who are you?"          | Answers "What can you access?"    |
+| Happens before access decisions | Follows successful authentication |
 
-## Documentation Goals
+## Security Considerations
 
-This documentation aims to:
+A secure authentication system should consider:
 
-- Understand authentication mechanisms and their use cases.
-- Design secure authentication architectures.
-- Implement token-based and session-based authentication.
-- Manage token lifecycle and user sessions.
-- Identify and mitigate common authentication vulnerabilities.
-- Establish production-oriented authentication practices.
+- Secure credential handling
+- Token expiration and validation
+- Secure token storage
+- Session and token revocation
+- Protection against common web security attacks
+- Proper error handling
+
+## Goals
+
+- Understand authentication fundamentals.
+- Document practical authentication implementations.
+- Follow secure authentication practices.
+- Build maintainable and reliable authentication systems.
 
 ---
 
-**Parent Documentation:** [Backend Engineering](../README.md)
-
-**Main Documentation:** [Engineering Handbook](../../README.md)
+[Back to Backend Engineering](../README.md) | [Main Documentation](../../README.md)

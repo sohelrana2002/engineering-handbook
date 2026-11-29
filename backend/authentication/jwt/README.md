@@ -1,89 +1,72 @@
 # JWT Authentication
 
-A production-oriented guide to designing, implementing, securing, and maintaining JWT-based authentication systems.
+JWT (JSON Web Token) is a compact, URL-safe token format commonly used to securely transmit claims between parties.
 
-This documentation covers access tokens, refresh tokens, token lifecycle management, cookie-based storage, refresh token rotation, authentication workflows, and security best practices.
+JWT authentication allows an application to verify user identity using signed tokens without requiring server-side session lookup for every access-token validation.
 
 ## Overview
 
-This authentication architecture uses short-lived access tokens and long-lived refresh tokens to authenticate users and maintain their sessions.
+This documentation covers a JWT-based authentication system using:
 
-### Current Implementation
+- Short-lived access tokens
+- Long-lived refresh tokens
+- Secure cookie-based token storage
+- Hashed refresh token storage in the database
+- Refresh token rotation
+- Token revocation and logout
 
-| Configuration          | Value              |
-| ---------------------- | ------------------ |
-| Authentication method  | JWT                |
-| Access token lifetime  | 15 minutes         |
-| Refresh token lifetime | 15 days            |
-| Token storage          | HTTP-only cookies  |
-| Refresh token storage  | Hashed in database |
-| Access token strategy  | Short-lived        |
-| Refresh token strategy | Long-lived         |
+## Token Configuration
 
-**Note:** Cookie security attributes, token rotation, revocation, and other security controls are documented separately. Their implementation status must be verified before considering the architecture production-ready.
+| Token         | Expiration | Purpose                    |
+| ------------- | ---------- | -------------------------- |
+| Access Token  | 15 minutes | Authenticates API requests |
+| Refresh Token | 15 days    | Obtains new access tokens  |
 
-## Architecture Components
+## Implemented Features
 
-- **Access Token:** Used to authenticate requests to protected resources.
-- **Refresh Token:** Used to obtain a new access token after expiration.
-- **HTTP-only Cookies:** Used to store authentication tokens securely against direct JavaScript access.
-- **Token Database:** Stores hashed refresh token records for session management and revocation.
-- **Authentication Middleware:** Validates access tokens before allowing access to protected routes.
+- Access and refresh token generation
+- JWT signature verification
+- Cookie-based token storage
+- HttpOnly, Secure, and SameSite cookie configuration
+- Hashed refresh token storage in the database
+- Refresh token rotation
+- Logout and token revocation
 
 ## Documentation
 
-### 1. Architecture
+- [Architecture](architecture.md) — System components and authentication lifecycle.
+- [Implementation](implementation.md) — Token handling, cookies, database operations, and API responsibilities.
+- [Project Implementation](project-implementation.md) — Actual JWT authentication implementation, including token handling, cookie management, middleware, and session management.
+- [Security](security.md) — Security considerations, threats, and recommended practices.
 
-- [JWT Architecture](architecture.md)
+## Key Concepts
 
-### 2. Token Management
+### Access Token
 
-- [Token Management](token-management.md)
+A short-lived token used to authenticate protected API requests.
 
-### 3. Authentication Workflows
+### Refresh Token
 
-- [Authentication Flow](authentication-flow.md)
+A longer-lived token used to obtain a new access token after the previous access token expires.
 
-### 4. Token Storage
+### Token Rotation
 
-- [Token Storage Strategy](token-storage.md)
+The process of issuing a new refresh token when an existing refresh token is used, replacing the previous token.
 
-### 5. Security
+### Token Revocation
 
-- [JWT Security Considerations](security.md)
+The process of invalidating a refresh token or authentication session before its natural expiration.
 
-### 6. Production Readiness
+## Security Principles
 
-- [Production Checklist](production-checklist.md)
-
-## Core Security Principles
-
-- Use short-lived access tokens.
+- Keep access tokens short-lived.
 - Store refresh tokens securely.
-- Never store plain-text refresh tokens in the database.
+- Never store raw refresh tokens in the database.
 - Validate token signatures and expiration.
-- Use secure cookie configurations.
-- Implement refresh token rotation and revocation.
+- Rotate refresh tokens securely.
+- Revoke refresh tokens during logout.
 - Protect authentication endpoints against abuse.
-- Use HTTPS in production.
-- Keep JWT secrets outside source control.
-- Implement appropriate CSRF protection for cookie-based authentication.
-
-## Design Goals
-
-This documentation aims to:
-
-- Establish a maintainable JWT authentication architecture.
-- Understand access and refresh token lifecycles.
-- Implement secure token storage and management.
-- Prevent common authentication vulnerabilities.
-- Support session revocation and token rotation.
-- Establish production-oriented security standards.
 
 ---
 
-**Parent Documentation:** [Authentication](../README.md)
-
-**Backend Documentation:** [Backend Engineering](../../README.md)
-
-**Main Documentation:** [Engineering Handbook](../../../README.md)
+[Authentication Overview](../README.md) | [Backend Engineering](../../README.md) | [Main Documentation](../../../README.md)
