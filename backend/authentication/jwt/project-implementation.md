@@ -1,10 +1,10 @@
 # JWT Authentication — Project Implementation
 
-## Overview
+This document explains how JWT authentication is implemented in the project using Node.js, Express.js, TypeScript, Prisma, and PostgreSQL.
 
-This document describes the actual JWT authentication implementation in the project, including token generation, verification, cookie management, refresh token rotation, and logout.
+It covers token generation, verification, cookie management, refresh token hashing, token rotation, authentication middleware, logout, and session restoration.
 
-**Technology Stack:**
+## Technology Stack
 
 - Node.js
 - Express.js
@@ -14,9 +14,30 @@ This document describes the actual JWT authentication implementation in the proj
 - PostgreSQL
 - Node.js Crypto module
 
+## Table of Contents
+
+- [1. Token Configuration](#1-token-configuration)
+- [2. Token Generation](#2-token-generation)
+- [3. Token Verification](#3-token-verification)
+- [4. Cookie Management](#4-cookie-management)
+- [5. Refresh Token Hashing](#5-refresh-token-hashing)
+- [6. Token Issuance](#6-token-issuance)
+- [7. Authentication Features](#7-authentication-features)
+  - [7.1 Registration](#71-registration)
+  - [7.2 Login](#72-login)
+  - [7.3 Access Token Authentication Middleware](#73-access-token-authentication-middleware)
+  - [7.4 Refresh Token Rotation](#74-refresh-token-rotation)
+  - [7.5 Logout and Token Revocation](#75-logout-and-token-revocation)
+  - [7.6 Session Restoration](#76-session-restoration)
+- [8. Database Storage](#8-database-storage)
+- [9. Implementation Summary](#9-implementation-summary)
+- [References](#references)
+
+---
+
 ## 1. Token Configuration
 
-The project uses separate access and refresh tokens with different expiration periods.
+The project uses two separate tokens with different expiration periods.
 
 | Configuration            | Value                |
 | ------------------------ | -------------------- |
@@ -30,19 +51,23 @@ Expiration values are configurable through environment variables.
 
 ## 2. Token Generation
 
-Two separate functions are implemented in the JWT utility module.
+The project uses two separate functions in the JWT utility module to generate tokens.
 
-### Access Token
+### 2.1 Access Token
 
-`generateAccessToken(userId, email)`
+Function: `generateAccessToken(userId, email)`
+
+**Responsibilities:**
 
 - Generates a JWT using the access token secret.
 - Includes user ID and email in the payload.
 - Uses a default expiration of 15 minutes.
 
-### Refresh Token
+### 2.2 Refresh Token
 
-`generateRefreshToken(userId, email)`
+Function: `generateRefreshToken(userId, email)`
+
+**Responsibilities:**
 
 - Generates a JWT using a separate refresh token secret.
 - Includes user ID, email, and a unique `jti`.
@@ -52,20 +77,26 @@ The `jti` is generated using `crypto.randomUUID()` to ensure unique refresh toke
 
 ## 3. Token Verification
 
-Two separate verification functions are implemented:
+The project uses two separate functions to verify access and refresh tokens.
+
+### Verification Functions
 
 - `verifyAccessToekn()` — Verifies access tokens.
 - `verifyRefreshToken()` — Verifies refresh tokens.
 
 Both functions use `jwt.verify()` with their respective signing secrets.
 
-Invalid or expired tokens return `null`.
+### Verification Behavior
+
+- Valid tokens return their decoded payload.
+- Invalid tokens return `null`.
+- Expired tokens return `null`.
 
 ## 4. Cookie Management
 
 Both tokens are stored in separate HTTP cookies.
 
-### Cookie Security Options
+### 4.1 Cookie Security Options
 
 | Option   | Development | Production |
 | -------- | ----------- | ---------- |
@@ -73,7 +104,7 @@ Both tokens are stored in separate HTTP cookies.
 | Secure   | Disabled    | Enabled    |
 | SameSite | Lax         | Lax        |
 
-### Access Token Cookie
+### 4.2 Access Token Cookie
 
 | Property | Value         |
 | -------- | ------------- |
@@ -81,7 +112,7 @@ Both tokens are stored in separate HTTP cookies.
 | Path     | `/`           |
 | Max Age  | 15 minutes    |
 
-### Refresh Token Cookie
+### 4.3 Refresh Token Cookie
 
 | Property | Value          |
 | -------- | -------------- |
@@ -89,25 +120,40 @@ Both tokens are stored in separate HTTP cookies.
 | Path     | `/api/auth`    |
 | Max Age  | 15 days        |
 
-The refresh token cookie is restricted to authentication routes, reducing unnecessary transmission with ordinary API requests.
+The refresh token cookie is restricted to authentication routes. This reduces unnecessary cookie transmission with ordinary API requests.
 
 ## 5. Refresh Token Hashing
 
 The project uses SHA-256 to hash refresh tokens before storing them in the database.
 
-Implemented function:
+**Implemented Function:**
 
 `hashRefreshToken(token)`
 
-Only the hashed refresh token is stored, rather than its original value.
+### Hashing Process
+
+```text
+Refresh Token
+     |
+     v
+   SHA-256
+     |
+     v
+  Token Hash
+     |
+     v
+Database Storage
+```
+
+Only the hashed refresh token is stored, not the original token.
 
 This allows the server to validate and revoke refresh tokens without keeping raw tokens in database records.
 
 ## 6. Token Issuance
 
-The shared `issueTokens()` function handles token issuance.
+The project uses a shared function named `issueTokens()` to handle token issuance.
 
-It performs the following operations:
+### Responsibilities
 
 1. Generates a new access token.
 2. Generates a new refresh token.
@@ -119,9 +165,13 @@ This function is used during login and refresh operations.
 
 ## 7. Authentication Features
 
-### Registration
+This section explains how the project's authentication features work.
 
-The registration process:
+### 7.1 Registration
+
+The registration process creates a new user account.
+
+**Steps:**
 
 1. Checks whether the email already exists.
 2. Hashes the user's password.
@@ -130,9 +180,11 @@ The registration process:
 
 Registration does not automatically issue authentication tokens.
 
-### Login
+### 7.2 Login
 
-The login process:
+The login process verifies user credentials and creates an authenticated session.
+
+**Steps:**
 
 1. Finds the user using their email.
 2. Compares the submitted password with the stored password hash.
@@ -141,18 +193,18 @@ The login process:
 5. Sets both tokens in HTTP cookies.
 6. Returns user information without exposing token values in the JSON response.
 
-### Access Token Authentication Middleware
+### 7.3 Access Token Authentication Middleware
 
 The project uses a custom Express middleware named `auth` to protect authenticated routes.
 
-The middleware performs the following operations:
+**Middleware Responsibilities:**
 
 1. Reads the access token from the `accessToken` cookie.
 2. Rejects requests if the token is missing.
 3. Verifies the token using `verifyAccessToekn()`.
 4. Rejects requests if the token is invalid or expired.
 5. Extracts the user's ID and email from the decoded token.
-6. Attaches the authenticated user information to `req.user`.
+6. Attaches authenticated user information to `req.user`.
 7. Calls `next()` to continue the request.
 
 **Implementation:**
@@ -195,13 +247,15 @@ export const auth = (req: AuthRequest, res: Response, next: NextFunction) => {
 
 **Usage:**
 
-Apply the `auth` middleware to protected routes. After successful authentication, route handlers can access the authenticated user's ID and email through `req.user`.
+Apply the `auth` middleware to protected routes.
 
-### Refresh Token Rotation
+After successful authentication, route handlers can access the authenticated user's ID and email through `req.user`.
+
+### 7.4 Refresh Token Rotation
 
 The refresh endpoint implements refresh token rotation.
 
-The process:
+**Steps:**
 
 1. Reads the refresh token from the cookie.
 2. Verifies its signature and expiration.
@@ -212,9 +266,11 @@ The process:
 7. Issues a new access and refresh token pair.
 8. Stores the new refresh token hash and updates the cookies.
 
-### Logout and Token Revocation
+### 7.5 Logout and Token Revocation
 
-The logout endpoint:
+The logout endpoint ends the user's authentication session.
+
+**Steps:**
 
 1. Reads the refresh token from the cookie.
 2. Hashes the token.
@@ -222,17 +278,24 @@ The logout endpoint:
 4. Clears both authentication cookies.
 5. Returns a successful logout response.
 
-### Session Restoration
+### 7.6 Session Restoration
 
 The `/me` endpoint allows the frontend to restore the authenticated user's information after a page reload.
 
-It uses the authentication middleware to identify the user and retrieves the latest user information from the database.
+**How It Works:**
+
+1. The frontend requests the `/me` endpoint.
+2. The authentication middleware identifies the user.
+3. The server retrieves the latest user information from the database.
+4. The server returns the user information to the frontend.
 
 If the access token expires, the frontend can request a refresh and retry the original request.
 
 ## 8. Database Storage
 
-The refresh token database record contains:
+The database stores refresh token information for validation and revocation.
+
+### Refresh Token Record
 
 | Field       | Purpose                          |
 | ----------- | -------------------------------- |
@@ -247,19 +310,29 @@ The database is used to validate refresh tokens and maintain their revocation st
 
 The following features are implemented in the project:
 
-- Access and refresh token generation
-- Separate signing secrets
-- JWT signature and expiration verification
-- Unique refresh token identifiers
-- HTTP-only cookie-based token storage
-- Environment-dependent Secure and SameSite settings
-- Separate cookie paths
-- SHA-256 refresh token hashing
-- Database-backed refresh token validation
-- Refresh token rotation
-- Logout and token revocation
-- Session restoration through the `/me` endpoint
+- Access and refresh token generation.
+- Separate signing secrets.
+- JWT signature and expiration verification.
+- Unique refresh token identifiers.
+- HTTP-only cookie-based token storage.
+- Environment-dependent Secure and SameSite settings.
+- Separate cookie paths.
+- SHA-256 refresh token hashing.
+- Database-backed refresh token validation.
+- Refresh token rotation.
+- Logout and token revocation.
+- Session restoration through the `/me` endpoint.
 
 ---
 
-[JWT Overview](README.md) | [Architecture](architecture.md) | [General Implementation Guide](implementation.md) | [Security](security.md)
+## References
+
+- [JWT Overview](README.md)
+- [JWT Authentication Architecture](architecture.md)
+- [General JWT Implementation Guide](implementation.md)
+- [JWT Authentication Security](security.md)
+- [JSON Web Token (JWT) — Official Introduction](https://jwt.io/introduction)
+
+---
+
+**Parent Documentation:** [JWT Authentication](README.md) | [Authentication](../README.md) | [Backend Engineering](../../README.md) | [Engineering Handbook](../../../README.md)

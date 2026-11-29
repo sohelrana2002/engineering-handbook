@@ -1,14 +1,33 @@
 # JWT Authentication Architecture
 
-## Overview
+JWT authentication uses two types of tokens: a short-lived access token and a long-lived refresh token.
 
-The authentication system uses a hybrid token-based approach combining short-lived access tokens with longer-lived refresh tokens.
+The access token is used to authenticate API requests, while the refresh token allows users to get new access tokens without signing in again.
 
-Access tokens are used to authenticate API requests, while refresh tokens allow users to obtain new access tokens without signing in again.
+The system stores refresh tokens in secure cookies and keeps their hashed values in the database.
 
-Refresh tokens are stored in secure cookies and their hashed values are maintained in the database.
+## Table of Contents
 
-## Architecture
+- [1. Authentication Architecture](#1-authentication-architecture)
+- [2. Core Components](#2-core-components)
+- [3. Authentication Lifecycle](#3-authentication-lifecycle)
+  - [3.1 Login Flow](#31-login-flow)
+  - [3.2 Access Token Flow](#32-access-token-flow)
+  - [3.3 Refresh Token Flow](#33-refresh-token-flow)
+  - [3.4 Logout Flow](#34-logout-flow)
+- [4. Design Decisions](#4-design-decisions)
+- [5. Important Considerations](#5-important-considerations)
+- [References](#references)
+
+---
+
+## 1. Authentication Architecture
+
+The authentication system follows a token-based architecture.
+
+It uses separate responsibilities for handling authentication requests, validating users, generating tokens, protecting API routes, and managing refresh tokens.
+
+### Architecture Diagram
 
 ```mermaid
 flowchart TD
@@ -16,10 +35,13 @@ flowchart TD
     B --> C[Authentication Service]
     C --> D[Validate User Credentials]
     D --> E[Token Service]
+
     E --> F[Generate Access Token]
     E --> G[Generate Refresh Token]
+
     G --> H[Hash Refresh Token]
     H --> I[(Database)]
+
     F --> J[Set Secure Cookies]
     G --> J
     J --> A
@@ -39,13 +61,28 @@ flowchart TD
     R --> I
 ```
 
-## Core Components
+### Architecture Overview
 
-### 1. Client
+The system works through the following process:
+
+1. The client sends login credentials to the authentication API.
+2. The authentication service verifies the user's credentials.
+3. The token service generates an access token and a refresh token.
+4. The refresh token is hashed and stored in the database.
+5. Both tokens are sent to the client using secure cookies.
+6. The client uses the access token to access protected API routes.
+7. When the access token expires, the client uses the refresh token to request new tokens.
+8. During logout, the server revokes the refresh token and clears the authentication cookies.
+
+## 2. Core Components
+
+The authentication system contains several components. Each component has a specific responsibility.
+
+### 2.1 Client
 
 The client application communicates with authentication endpoints and sends authentication cookies with applicable requests.
 
-Responsibilities:
+**Responsibilities:**
 
 - Submit login credentials.
 - Maintain authentication state.
@@ -53,81 +90,95 @@ Responsibilities:
 - Request token refresh when necessary.
 - Initiate logout.
 
-### 2. Authentication API
+### 2.2 Authentication API
 
-Provides endpoints for authentication-related operations.
+The Authentication API provides endpoints for authentication-related operations.
 
-Responsibilities:
+**Responsibilities:**
 
 - Handle registration and login requests.
 - Handle refresh token requests.
 - Handle logout requests.
 - Return appropriate responses.
 
-### 3. Authentication Service
+### 2.3 Authentication Service
 
-Handles authentication-related business logic.
+The Authentication Service manages the main authentication logic.
 
-Responsibilities:
+**Responsibilities:**
 
 - Validate user credentials.
 - Coordinate token generation.
 - Manage refresh token operations.
-- Coordinate logout and revocation.
+- Coordinate logout and token revocation.
 
-### 4. Token Service
+### 2.4 Token Service
 
-Responsible for token-related operations.
+The Token Service handles token-related operations.
 
-Responsibilities:
+**Responsibilities:**
 
 - Generate access tokens.
 - Generate refresh tokens.
 - Verify token signatures and expiration.
 - Support refresh token rotation.
 
-### 5. Authentication Middleware
+### 2.5 Authentication Middleware
 
-Protects restricted API endpoints.
+Authentication Middleware protects restricted API endpoints.
 
-Responsibilities:
+**Responsibilities:**
 
 - Read the access token.
 - Verify token validity.
 - Extract authenticated user information.
 - Allow or reject requests based on authentication status.
 
-### 6. Database
+### 2.6 Database
 
-Stores user information and hashed refresh token records.
+The database stores user information and hashed refresh token records.
 
-Responsibilities:
+**Responsibilities:**
 
 - Maintain refresh token records.
 - Support token validation and rotation.
 - Support token revocation.
 
-## Authentication Lifecycle
+## 3. Authentication Lifecycle
 
-### Login Flow
+The authentication lifecycle describes how users sign in, access protected resources, refresh tokens, and sign out.
+
+### 3.1 Login Flow
+
+The login process creates an authenticated session for the user.
+
+**Steps:**
 
 1. The client submits user credentials.
-2. The authentication API receives the request.
-3. The authentication service validates the credentials.
-4. The token service generates an access token and refresh token.
+2. The Authentication API receives the request.
+3. The Authentication Service validates the credentials.
+4. The Token Service generates an access token and a refresh token.
 5. The refresh token is hashed and stored in the database.
 6. Both tokens are delivered through securely configured cookies.
 7. The client can now access protected resources.
 
-### Access Token Flow
+### 3.2 Access Token Flow
+
+The access token is used to authenticate requests to protected API endpoints.
+
+**Steps:**
 
 1. The client sends a request to a protected endpoint.
-2. The authentication middleware reads the access token.
+2. The Authentication Middleware reads the access token.
 3. The middleware verifies its signature and expiration.
-4. If valid, the request proceeds.
+4. If the token is valid, the request proceeds.
 5. Otherwise, the request is rejected.
 
-### Refresh Token Flow
+### 3.3 Refresh Token Flow
+
+The refresh token allows users to get new tokens without signing in again.
+
+**Steps:**
 
 1. The client sends a refresh request.
 2. The server validates the refresh token.
@@ -136,7 +187,11 @@ Responsibilities:
 5. The previous refresh token is replaced or invalidated through rotation.
 6. The new tokens are delivered through cookies.
 
-### Logout Flow
+### 3.4 Logout Flow
+
+The logout process ends the user's authentication session.
+
+**Steps:**
 
 1. The client sends a logout request.
 2. The server identifies the refresh token or session.
@@ -144,7 +199,9 @@ Responsibilities:
 4. Authentication cookies are cleared.
 5. The revoked refresh token can no longer be used to refresh the session.
 
-## Design Decisions
+## 4. Design Decisions
+
+The following design decisions help make the authentication system more secure and manageable.
 
 | Decision                     | Reason                                                   |
 | ---------------------------- | -------------------------------------------------------- |
@@ -155,7 +212,7 @@ Responsibilities:
 | Token rotation               | Limits continued use of previously issued refresh tokens |
 | Token revocation             | Allows sessions to be invalidated before expiration      |
 
-## Important Considerations
+## 5. Important Considerations
 
 - Access token validation should not depend on refresh token availability.
 - Refresh token validation must include database-backed checks.
@@ -163,6 +220,14 @@ Responsibilities:
 - Refresh operations should handle concurrent requests safely.
 - Logout should revoke the relevant refresh token or session.
 
+## References
+
+- [JWT Overview](README.md)
+- [JWT Implementation](implementation.md)
+- [JWT Project Implementation](project-implementation.md)
+- [JWT Security](security.md)
+- [JSON Web Token (JWT) — Official Introduction](https://jwt.io/introduction)
+
 ---
 
-[JWT Overview](README.md) | [Authentication Overview](../README.md) | [Main Documentation](../../../README.md)
+**Parent Documentation:** [JWT Authentication](README.md) | [Authentication](../README.md) | [Backend Engineering](../../README.md) | [Engineering Handbook](../../../README.md)
