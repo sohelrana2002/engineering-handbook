@@ -22,8 +22,10 @@ documentation.
 
 ### 3. Backend Engineering
 
+- [Backend Engineering](backend/README.md)
 - [API Design](backend/api-design.md)
-- [Authentication](backend/authentication.md)
+- [Authentication](backend/authentication/README.md)
+  - [JWT Authentication](backend/authentication/jwt/README.md)
 - [Authorization](backend/authorization.md)
 
 ### 4. Database
