@@ -1,8 +1,6 @@
 # Engineering Handbook
 
-A structured collection of software engineering
-knowledge, workflows, best practices, and technical
-documentation.
+A structured collection of software engineering knowledge, workflows, best practices, and technical documentation.
 
 ## Documentation
 
@@ -22,14 +20,14 @@ documentation.
 
 ### 3. Backend Engineering
 
-- [Backend Engineering](backend/README.md)
+- [Backend Engineering Fundamentals](backend/README.md)
 - [API Design](backend/api-design.md)
 - [Authentication](backend/authentication/README.md)
-  - [JWT Authentication](backend/authentication/jwt/README.md)
 - [Authorization](backend/authorization.md)
 
 ### 4. Database
 
+- [Database Fundamentals](database/README.md)
 - [PostgreSQL](database/postgresql.md)
 - [MongoDB](database/mongodb.md)
 - [Indexing](database/indexing.md)

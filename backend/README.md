@@ -1,8 +1,8 @@
 # Backend Engineering
 
-A structured collection of backend engineering concepts, API design principles, authentication, authorization, security practices, and implementation guidelines.
+A structured collection of backend engineering concepts, design principles, security practices, and implementation guidelines.
 
-This section focuses on designing, building, securing, and maintaining reliable backend systems.
+This section covers the principles and practices required to design, build, secure, and maintain reliable backend systems.
 
 ## Table of Contents
 
@@ -12,8 +12,7 @@ This section focuses on designing, building, securing, and maintaining reliable 
 
 ### 2. Authentication
 
-- [Authentication Overview](authentication/README.md)
-- [JWT Authentication](authentication/jwt/README.md)
+- [Authentication](authentication/README.md)
 
 ### 3. Authorization
 
@@ -23,22 +22,19 @@ This section focuses on designing, building, securing, and maintaining reliable 
 
 - Design clear, consistent, and maintainable APIs.
 - Separate authentication from authorization.
-- Protect sensitive data and credentials.
 - Validate incoming requests.
+- Protect sensitive data and credentials.
 - Implement proper error handling.
 - Follow security best practices.
-- Design backend systems with scalability and maintainability in mind.
-- Document APIs and backend workflows.
+- Design scalable and maintainable backend systems.
 
 ## Documentation Goals
-
-This documentation aims to:
 
 - Establish consistent backend development practices.
 - Improve API design and implementation.
 - Understand authentication and authorization mechanisms.
 - Apply security principles to backend applications.
-- Build maintainable and reliable backend systems.
+- Build reliable and maintainable backend systems.
 
 ---
 
