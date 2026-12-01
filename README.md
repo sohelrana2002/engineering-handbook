@@ -36,8 +36,3 @@ A structured collection of software engineering knowledge, workflows, best pract
 
 - [Pull Request Template](templates/pull-request-template.md)
 - [System Design Template](templates/system-design-template.md)
-
-just for testing
-Another testing
-
-new testing
