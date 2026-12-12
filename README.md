@@ -32,7 +32,12 @@ A structured collection of software engineering knowledge, workflows, best pract
 - [MongoDB](database/mongodb.md)
 - [Indexing](database/indexing.md)
 
-### 5. Templates
+### 5. JavaScript
+
+- [JavaScript Fundamentals](javascript/README.md)
+- [Object-Oriented Programming (OOP)](javascript/oop/README.md)
+
+### 6. Templates
 
 - [Pull Request Template](templates/pull-request-template.md)
 - [System Design Template](templates/system-design-template.md)
