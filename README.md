@@ -34,6 +34,7 @@ A structured collection of software engineering knowledge, workflows, best pract
 
 ### 5. JavaScript
 
+- [JavaScript Documentation](javascript/README.md)
 - [JavaScript Fundamentals](javascript/README.md)
 - [Object-Oriented Programming (OOP)](javascript/oop/README.md)
 

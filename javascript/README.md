@@ -15,7 +15,8 @@ A comprehensive guide to JavaScript programming concepts, language fundamentals,
 
 ### 2. Object-Oriented Programming (OOP)
 
-- [OOP Fundamentals](oop/README.md)
+- [OOP Documentation](oop/README.md)
+- [OOP Fundamentals](oop/fundamentals.md)
 - [Objects](oop/objects.md)
 - [Constructor Functions](oop/constructor-functions.md)
 - [Prototypes and Prototype Chain](oop/prototypes-and-prototype-chain.md)
